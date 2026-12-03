@@ -6,6 +6,7 @@ pipeline {
     }
     
     options {
+        skipDefaultCheckout()
         timeout(time: 15, unit: 'MINUTES')
         timestamps()
     }
