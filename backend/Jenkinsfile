@@ -1,0 +1,38 @@
+pipeline {
+    agent any
+    
+    triggers {
+        pollSCM('H/15 * * * *')
+    }
+    
+    options {
+        timeout(time: 15, unit: 'MINUTES')
+        timestamps()
+    }
+    
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        
+        stage('Set up .NET') {
+            steps {
+                sh 'dotnet --version'
+            }
+        }
+        
+        stage('Build Backend') {
+            steps {
+                sh 'dotnet build ./backend/HotelReservation.Api/HotelReservation.Api.csproj --configuration Release'
+            }
+        }
+    }
+    
+    post {
+        always {
+            cleanWs()
+        }
+    }
+}
