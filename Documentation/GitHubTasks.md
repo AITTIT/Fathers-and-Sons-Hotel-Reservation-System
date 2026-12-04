@@ -22,7 +22,7 @@ The implementation currently consists of:
 
 The API currently has JWT authentication, Customer/Staff/Admin authorization, user/hotel/room endpoints, EF Core migrations applied at startup, and development seeding. Its integration tests use PostgreSQL Testcontainers. Reservations, payments, and notification delivery are not implemented.
 
-The MAUI project has feature service abstractions, but its auth and room implementations are in-memory mocks; it does not yet call the API. The room search and staff dashboard screens are present, while booking/help/staff management destinations are placeholders.
+The MAUI project calls the API for auth, rooms, and user and hotel administration. The staff dashboard still uses static data, and booking/help/staff management destinations are placeholders.
 
 Architecture boundaries and target direction:
 
@@ -80,7 +80,7 @@ Shared/
 - **TASK-00.02 — Wire client service abstractions to the API**
   - **Labels:** `task`, `architecture`, `mvvm`
   - **Dependencies:** TASK-00.01
-  - **Status:** In progress; interfaces exist, but auth and room services are mocks.
+  - **Status:** In progress; auth, room and admin services call the API.
   - **Acceptance criteria:** MAUI service implementations call the API using shared contract DTOs; ViewModels remain persistence-free.
 
 - **TASK-00.03 — Add API containerization and Docker Compose orchestration**
@@ -104,7 +104,7 @@ Shared/
 - **TASK-00.06 — Add local setup documentation for MAUI + API + Docker workflow**
   - **Labels:** `task`, `documentation`, `dev-experience`
   - **Dependencies:** TASK-00.03, TASK-00.04
-  - **Acceptance criteria:** Documentation covers prerequisites, Compose startup, API access, current mock-client limitation, and troubleshooting basics; API base-URL integration is documented as remaining work.
+  - **Acceptance criteria:** Documentation covers prerequisites, Compose startup, API access, the API base URL used by the client, and troubleshooting basics.
 
 ## EPIC-01 — Establish the MVVM application foundation
 
