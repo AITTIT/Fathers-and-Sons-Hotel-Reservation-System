@@ -1,5 +1,6 @@
 ﻿using HotelReservationSystem.Features.Admin;
 using HotelReservationSystem.Features.Auth;
+using HotelReservationSystem.Features.Common;
 using HotelReservationSystem.Features.RoomSearch;
 using HotelReservationSystem.Features.Rooms;
 using HotelReservationSystem.Features.Staff;
@@ -20,13 +21,16 @@ namespace HotelReservationSystem
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
-            // Services (swap MockRoomService for the API-backed implementation later)
-            builder.Services.AddSingleton<MockHotelStore>();
-            builder.Services.AddSingleton<IRoomService, MockRoomService>();
+            // Backend API. One client, so all services share the signed-in session.
+            builder.Services.AddSingleton(new ApiClient(new HttpClient
+            {
+                BaseAddress = ApiSettings.BaseAddress,
+                Timeout = TimeSpan.FromSeconds(15),
+            }));
+            builder.Services.AddSingleton<IRoomService, ApiRoomService>();
 
-            // Auth (swap MockAuthService for the API-backed implementation later)
-            builder.Services.AddSingleton<MockUserStore>();
-            builder.Services.AddSingleton<IAuthService, MockAuthService>();
+            // Auth
+            builder.Services.AddSingleton<IAuthService, ApiAuthService>();
             builder.Services.AddTransient<LoginViewModel>();
             builder.Services.AddTransient<LoginPage>();
 
@@ -39,12 +43,12 @@ namespace HotelReservationSystem
             builder.Services.AddTransient<StaffDashboardPage>();
 
             // Admin user management
-            builder.Services.AddSingleton<IUserAdminService, MockUserAdminService>();
+            builder.Services.AddSingleton<IUserAdminService, ApiUserAdminService>();
             builder.Services.AddTransient<AdminUsersViewModel>();
             builder.Services.AddTransient<AdminUsersPage>();
 
             // Admin hotel and room management
-            builder.Services.AddSingleton<IHotelAdminService, MockHotelAdminService>();
+            builder.Services.AddSingleton<IHotelAdminService, ApiHotelAdminService>();
             builder.Services.AddTransient<AdminHotelsViewModel>();
             builder.Services.AddTransient<AdminHotelsPage>();
 

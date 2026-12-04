@@ -124,6 +124,8 @@
                            FontFamily="OpenSansSemibold" TextDecorations="Underline" VerticalOptions="End" />
                 </Grid>
 
+                <Label Text="{Binding Error}" IsVisible="{Binding HasError}" TextColor="#B3261E" />
+
                 <CollectionView ItemsSource="{Binding RecommendedRooms}" SelectionMode="None">
                     <CollectionView.ItemsLayout>
                         <GridItemsLayout x:Name="RoomsLayout" Orientation="Vertical" Span="3"

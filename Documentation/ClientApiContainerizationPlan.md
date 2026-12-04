@@ -6,7 +6,7 @@
 - **Backend:** ASP.NET Core Web API on .NET 9. Business rules and persistence belong in the API, not the MAUI client.
 - **Persistence:** PostgreSQL 17 by default, accessed by EF Core through Npgsql. MySQL 8.0.16+ and MariaDB 10.4+ are also supported (Pomelo provider), selected with `Database:Provider`. The API applies migrations at startup.
 - **Local orchestration:** Docker Compose starts PostgreSQL, the API, and a small Nginx-hosted browser test client. PostgreSQL data is stored in the `postgres-data` named volume. The optional `mariadb` profile adds MariaDB 10.4.12 and a second API on port 5048.
-- **Authentication:** The API implements JWT access tokens, rotating refresh tokens, password reset tokens, and Customer/Staff/Admin authorization. The current MAUI authentication service is still an in-memory mock.
+- **Authentication:** The API implements JWT access tokens, rotating refresh tokens, password reset tokens, and Customer/Staff/Admin authorization. The MAUI client signs in through it and renews tokens automatically.
 
 SQLite is not used by the current application.
 
@@ -15,9 +15,9 @@ SQLite is not used by the current application.
 ```text
 .NET MAUI client
   Views / ViewModels / feature service abstractions
-  Current auth and room services are in-memory mocks
+  Auth, room and admin services call the API
                 |
-                | HTTP + JSON (target integration)
+                | HTTP + JSON
                 v
 ASP.NET Core Web API
   Authentication, authorization, validation, hotel/room/user endpoints
@@ -37,8 +37,8 @@ The API is client-agnostic: browser and MAUI clients use the same HTTP endpoints
 
 - Keep XAML pages and presentation state in the client.
 - ViewModels depend on feature service interfaces, not on EF Core or database classes.
-- `MockAuthService` and `MockRoomService` currently provide in-memory behavior; they are registered by `MauiProgram`.
-- Replace those mock implementations with API-backed services when client/server integration is implemented.
+- `ApiAuthService`, `ApiRoomService`, `ApiUserAdminService` and `ApiHotelAdminService` call the API through one shared `ApiClient`; they are registered by `MauiProgram`.
+- The API address is set in `Features/Common/ApiSettings.cs`.
 - Several destinations, including bookings and staff reservations/rooms/customers, are placeholder pages.
 
 ### API and persistence
@@ -74,7 +74,7 @@ The Compose stack exposes:
 
 Development Compose values, including credentials and signing key, are for local use only. Do not reuse them outside development. `docker compose down -v` removes the named database volume and permanently deletes its data.
 
-The MAUI client does not yet call this Compose API. The browser test client exercises the HTTP API while the MAUI app continues to use its mock services.
+The MAUI client and the browser test client both call this API.
 
 For backend setup, API behavior, test commands, configuration, migration commands, and known limitations, see [the backend README](../backend/README.md).
 
@@ -85,11 +85,11 @@ Implemented:
 - ASP.NET Core API and PostgreSQL Compose service.
 - PostgreSQL and MySQL/MariaDB persistence, per-provider EF Core migrations, startup migration application, and development data seeding.
 - API authentication/authorization and user, hotel, and room endpoints.
-- MAUI room-search and staff-dashboard screens, plus mock sign-in/registration.
+- MAUI sign-in/registration, room list, and user and hotel/room administration connected to the API.
 
 Remaining:
 
-- Wire MAUI auth and room services to API-backed implementations.
+- Build the room search results screen.
 - Add the shared contracts project and use its DTOs across the client/API boundary.
 - Implement reservation and payment models/endpoints and corresponding client flows.
 - Replace mock staff dashboard data and placeholder pages with API-backed screens.

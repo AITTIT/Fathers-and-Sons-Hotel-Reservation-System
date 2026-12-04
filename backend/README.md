@@ -95,7 +95,7 @@ General conventions:
 - JSON over HTTP, `camelCase`. Protected endpoints need `Authorization: Bearer <token>`.
 - List endpoints return `{ items, total, page, pageSize }` (default page size 25, max 100).
 - Errors are `{ "error": "..." }`, or a validation problem document (400).
-- Roles: **Customer** (own account), **Staff** (manage rooms, list customer accounts), **Admin** (everything, including users and hotels).
+- Roles: **Customer** (own account), **Staff** (manage rooms, list customer accounts), **Admin** (everything, including users and hotels). Only an Admin can create accounts with a chosen role (`POST /api/users`) or delete one (`DELETE /api/users/{id}`, not their own).
 - Access tokens last 15 minutes. `POST /api/auth/refresh` exchanges a refresh token (30 days, one use) for a new pair, and `POST /api/auth/logout` revokes one.
 - Reusing a refresh token ends all of the user's sessions, so clients must only ever send one refresh at a time. A password change or reset ends them too. Either way, an access token already issued keeps working until it expires. Store refresh tokens securely, such as in `SecureStorage` on MAUI.
 - Password reset has no email delivery yet. In Development `forgot-password` returns the token as `devToken`; elsewhere it is never returned.

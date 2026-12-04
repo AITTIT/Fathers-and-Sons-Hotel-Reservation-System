@@ -1,3 +1,5 @@
+using HotelReservationSystem.Features.Common;
+
 namespace HotelReservationSystem.Features.Auth;
 
 public enum UserRole { Customer, Staff, Admin }
@@ -18,11 +20,24 @@ public sealed record AuthResult(bool Succeeded, string? Error = null)
 {
     public static AuthResult Ok() => new(true);
     public static AuthResult Fail(string error) => new(false, error);
+
+    /// <summary>Runs an API call and turns its error, if any, into a failed result.</summary>
+    public static async Task<AuthResult> FromAsync(Func<Task> call)
+    {
+        try
+        {
+            await call();
+            return Ok();
+        }
+        catch (ApiException ex)
+        {
+            return Fail(ex.Message);
+        }
+    }
 }
 
 /// <summary>
-/// Mirrors the backend's POST /api/auth/login and /api/auth/register.
-/// Swap MockAuthService for an HttpClient-backed implementation when the client talks to the API.
+/// Mirrors the backend's POST /api/auth/login, /api/auth/register and /api/auth/logout.
 /// </summary>
 public interface IAuthService
 {
