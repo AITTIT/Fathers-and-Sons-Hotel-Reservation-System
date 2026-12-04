@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HotelReservationSystem.Features.Auth;
+using HotelReservationSystem.Features.Common;
 
 namespace HotelReservationSystem.Features.Admin;
 
@@ -114,7 +115,15 @@ public sealed class AdminUsersViewModel : ObservableObject
         Message = null;
         _roleFilter = null;
         SearchText = "";
-        await LoadAsync();
+        try
+        {
+            await LoadAsync();
+        }
+        catch (ApiException ex)
+        {
+            IsError = true;
+            Message = ex.Message;
+        }
     }
 
     public Task ResetPasswordAsync(UserRowViewModel row, string newPassword) =>
@@ -124,11 +133,7 @@ public sealed class AdminUsersViewModel : ObservableObject
         RunAsync(() => _users.RemoveAsync(row.User.Id), $"Removed {row.Name}.");
 
     private Task ChangeRoleAsync(UserRowViewModel row, UserRole role) =>
-        RunAsync(() => _users.ChangeRoleAsync(row.User.Id, role), $"{row.Name} now has the {role} role.");
-
-    private Task ToggleLockAsync(UserRowViewModel row) =>
-        RunAsync(() => _users.SetLockedAsync(row.User.Id, !row.User.IsLocked),
-            $"{(row.User.IsLocked ? "Unlocked" : "Locked")} {row.Name}.");
+        RunAsync(() => _users.ChangeRoleAsync(row.User, role), $"{row.Name} now has the {role} role.");
 
     private async Task CreateStaffAsync()
     {
@@ -149,9 +154,9 @@ public sealed class AdminUsersViewModel : ObservableObject
             Message = $"Created a staff account for {name}.";
             await LoadAsync();
         }
-        catch (Exception)
+        catch (ApiException ex)
         {
-            FormError = "Could not reach the server. Please try again.";
+            FormError = ex.Message;
         }
     }
 
@@ -166,10 +171,11 @@ public sealed class AdminUsersViewModel : ObservableObject
             // Reload even after a failure so that the row shows the saved values again.
             await LoadAsync();
         }
-        catch (Exception)
+        catch (ApiException ex)
         {
             IsError = true;
-            Message = "Could not reach the server. Please try again.";
+            // The action's own message stays if only the reload failed.
+            Message = Message is null ? ex.Message : $"{Message} {ex.Message}";
         }
     }
 
@@ -189,7 +195,7 @@ public sealed class AdminUsersViewModel : ObservableObject
             .Where(u => _roleFilter is null || u.Role == _roleFilter)
             .Where(u => u.DisplayName.Contains(term, StringComparison.OrdinalIgnoreCase)
                         || u.Email.Contains(term, StringComparison.OrdinalIgnoreCase))
-            .Select(u => new UserRowViewModel(u, IsSignedInUser(u), ChangeRoleAsync, ToggleLockAsync))
+            .Select(u => new UserRowViewModel(u, IsSignedInUser(u), ChangeRoleAsync))
             .ToList();
 
         Tabs =

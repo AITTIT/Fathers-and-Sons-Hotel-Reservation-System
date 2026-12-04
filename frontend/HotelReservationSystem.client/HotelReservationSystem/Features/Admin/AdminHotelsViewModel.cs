@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HotelReservationSystem.Features.Common;
 
 namespace HotelReservationSystem.Features.Admin;
 
@@ -188,9 +189,9 @@ public sealed class AdminHotelsViewModel : ObservableObject
             Message = $"Added the hotel {name}.";
             await LoadAsync();
         }
-        catch (Exception)
+        catch (ApiException ex)
         {
-            HotelFormError = "Could not reach the server. Please try again.";
+            HotelFormError = ex.Message;
         }
     }
 
@@ -206,10 +207,10 @@ public sealed class AdminHotelsViewModel : ObservableObject
                 : result.Error;
             await LoadAsync();
         }
-        catch (Exception)
+        catch (ApiException ex)
         {
             IsError = true;
-            Message = "Could not reach the server. Please try again.";
+            Message = ex.Message;
         }
     }
 
@@ -252,9 +253,9 @@ public sealed class AdminHotelsViewModel : ObservableObject
             Message = $"Added room {number} to {hotelName}.";
             await LoadAsync();
         }
-        catch (Exception)
+        catch (ApiException ex)
         {
-            RoomFormError = "Could not reach the server. Please try again.";
+            RoomFormError = ex.Message;
         }
     }
 
@@ -279,10 +280,10 @@ public sealed class AdminHotelsViewModel : ObservableObject
                 .Select(h => new HotelRow(h, rooms.Where(r => r.HotelId == h.Id).OrderBy(r => r.RoomNumber).ToList()))
                 .ToList();
         }
-        catch (Exception)
+        catch (ApiException ex)
         {
             IsError = true;
-            Message = "Could not reach the server. Please try again.";
+            Message = ex.Message;
         }
     }
 

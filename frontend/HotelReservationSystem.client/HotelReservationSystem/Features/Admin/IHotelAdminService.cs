@@ -11,8 +11,7 @@ public sealed record NewHotel(string Name, string AddressLine1, string City, str
 public sealed record NewRoom(int HotelId, string RoomNumber, string RoomType, int Capacity, decimal PricePerNight);
 
 /// <summary>
-/// Hotel and room administration for admins. The backend already has POST /api/hotels (Admin)
-/// and POST /api/rooms (Staff or Admin); swap the mock for an HttpClient-backed service later.
+/// Hotel and room administration for admins, backed by the /api/hotels and /api/rooms endpoints.
 /// </summary>
 public interface IHotelAdminService
 {
