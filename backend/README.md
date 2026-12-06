@@ -73,6 +73,20 @@ dotnet test .\backend\HotelReservation.Api.Tests\HotelReservation.Api.Tests.cspr
 
 Docker Compose does not need to be running for these tests. If Docker is unavailable, Testcontainers cannot start the temporary PostgreSQL database. The tests run on PostgreSQL only; MySQL/MariaDB support was verified by hand (see [Database](#database)).
 
+### Jenkins prototype
+
+The root `Jenkinsfile` builds the backend and runs these integration tests on a Linux Jenkins agent. It does not build or publish the API image or deploy the application. The existing GitHub Actions workflow on `main` remains the primary CI/CD pipeline.
+
+To set up the demo:
+
+1. Provide a trusted Jenkins agent labeled `linux` with Git, the .NET 9 SDK, and access to a running Docker daemon. The agent needs network access to restore NuGet packages and pull `postgres:17` and any other images required by Testcontainers. It does not need Docker Compose.
+2. Make the demo branch and its committed `Jenkinsfile` available to the repository Jenkins will read. Create a Jenkins Pipeline job using **Pipeline script from SCM** and Git. Configure the repository URL, read credentials if required, branch `create-jenkins-pipeline-prototype-extended`, and script path `Jenkinsfile`. Jenkins needs the Git and Pipeline plugins.
+3. Run the job manually once. The Jenkinsfile configures SCM polling approximately every 15 minutes; later builds start when Jenkins detects changes in the configured branch. Manual builds remain available.
+
+The pipeline checks out the configured branch, builds the test project (including its API project reference) in Release mode, and runs its tests without rebuilding. It has a 15-minute timeout. Testcontainers starts a temporary PostgreSQL container; the API runs in the test process and applies its migrations. The fixture normally removes the container after the tests, but an interrupted run may require an operator to inspect and clean up leftover test resources.
+
+Access to the Docker daemon is highly privileged. Use an isolated, trusted agent and do not give untrusted changes access to that daemon. Pushes to the demo branch do not trigger the current GitHub Actions workflow, but a pull request targeting `main` can trigger it.
+
 To debug the API from the IDE instead, stop the container (both use port 5047) and run it yourself against the same database:
 
 ```powershell
