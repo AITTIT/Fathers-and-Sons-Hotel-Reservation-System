@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.36408.4
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelReservationSystem", "HotelReservationSystem\HotelReservationSystem.csproj", "{A73C5226-1301-48EB-9964-20EF24A0F296}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HotelReservationSystem.Tests", "HotelReservationSystem.Tests\HotelReservationSystem.Tests.csproj", "{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,18 @@ Global
 		{A73C5226-1301-48EB-9964-20EF24A0F296}.Release|x64.Build.0 = Release|Any CPU
 		{A73C5226-1301-48EB-9964-20EF24A0F296}.Release|x86.ActiveCfg = Release|Any CPU
 		{A73C5226-1301-48EB-9964-20EF24A0F296}.Release|x86.Build.0 = Release|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Debug|x64.Build.0 = Debug|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Debug|x86.Build.0 = Debug|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Release|x64.ActiveCfg = Release|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Release|x64.Build.0 = Release|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Release|x86.ActiveCfg = Release|Any CPU
+		{BE63E7D0-FB8D-4E37-BD78-8F7F7A2E6B2D}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
