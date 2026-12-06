@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:HotelReservationSystem.Features.RoomSearch"
+             x:Class="HotelReservationSystem.Features.RoomSearch.RoomResultsPage"
+             x:DataType="vm:RoomResultsViewModel"
+             Title="Room results"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource PageBackground}"
+             SizeChanged="OnPageSizeChanged">
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" BackgroundColor="{StaticResource Surface}" HeightRequest="76"
+              ColumnDefinitions="Auto,*,Auto" Padding="40,0">
+            <Button Text="← Change search" BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
+                    FontFamily="OpenSansSemibold" Padding="0" Clicked="OnChangeSearch"
+                    VerticalOptions="Center" SemanticProperties.Description="Change search" />
+            <Label Grid.Column="2" Text="English · EUR" TextColor="{StaticResource Ink}"
+                   FontFamily="OpenSansSemibold" VerticalOptions="Center" />
+            <BoxView Grid.ColumnSpan="3" VerticalOptions="End" HeightRequest="1"
+                     Color="{StaticResource Line}" />
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <CollectionView ItemsSource="{Binding Rooms}" IsVisible="{Binding IsReady}"
+                            SelectionMode="None" Margin="0,0,0,40">
+                <CollectionView.Header>
+                    <VerticalStackLayout Padding="40,48,40,28" Spacing="20">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding Heading}" TextColor="{StaticResource Ink}"
+                                   FontFamily="OpenSansSemibold" FontSize="40"
+                                   SemanticProperties.HeadingLevel="Level1" />
+                            <Label Text="{Binding SearchSummary}" TextColor="{StaticResource Muted}" FontSize="16" />
+                        </VerticalStackLayout>
+                        <Border Stroke="{StaticResource Secondary}" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource PhotoTeal}"
+                                Padding="14">
+                            <Label Text="All active rooms that match the city and guest count are shown. Date-based availability will apply when reservations are added."
+                                   TextColor="{StaticResource Ink}" LineBreakMode="WordWrap" />
+                        </Border>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding ResultCount}" TextColor="{StaticResource Ink}"
+                                   FontFamily="OpenSansSemibold" FontSize="20"
+                                   VerticalOptions="Center" />
+                            <Label Grid.Column="1" TextColor="{StaticResource Muted}" VerticalOptions="Center"
+                                   Text="{Binding Nights, StringFormat='{0} nights'}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout x:Name="RoomsLayout" Orientation="Vertical" Span="3"
+                                     HorizontalItemSpacing="24" VerticalItemSpacing="24" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RoomCardViewModel">
+                        <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource Line}"
+                                StrokeThickness="1" BackgroundColor="{StaticResource Surface}" Padding="0"
+                                Margin="40,0,40,0">
+                            <VerticalStackLayout>
+                                <Grid HeightRequest="160" BackgroundColor="{Binding PhotoColor}">
+                                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center"
+                                                           VerticalOptions="Center">
+                                        <Image Source="icon_bed.png" WidthRequest="20" HeightRequest="20" />
+                                        <Label Text="Room photo" TextColor="{StaticResource Muted}" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                                <VerticalStackLayout Padding="18" Spacing="6">
+                                    <Label Text="{Binding Title}" TextColor="{StaticResource Ink}"
+                                           FontFamily="OpenSansSemibold" FontSize="18" />
+                                    <Label Text="{Binding Meta}" TextColor="{StaticResource Muted}"
+                                           LineBreakMode="WordWrap" />
+                                    <BoxView HeightRequest="1" Color="{StaticResource Line}" Margin="0,6" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <VerticalStackLayout>
+                                            <Label Text="Stay total" TextColor="{StaticResource Muted}" FontSize="13" />
+                                            <Label Text="{Binding TotalPrice}" TextColor="{StaticResource Primary}"
+                                                   FontFamily="OpenSansSemibold" FontSize="20" />
+                                        </VerticalStackLayout>
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="4"
+                                                               VerticalOptions="End">
+                                            <Label Text="{Binding Price}" TextColor="{StaticResource Ink}"
+                                                   FontFamily="OpenSansSemibold" />
+                                            <Label Text="/ night" TextColor="{StaticResource Muted}" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="40" Spacing="12" HorizontalOptions="Center">
+                        <Image Source="icon_search.png" WidthRequest="36" HeightRequest="36" />
+                        <Label Text="No rooms found" TextColor="{StaticResource Ink}"
+                               FontFamily="OpenSansSemibold" FontSize="22" HorizontalTextAlignment="Center" />
+                        <Label Text="Try another city or a smaller guest count."
+                               TextColor="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource Primary}" WidthRequest="48" HeightRequest="48"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+
+            <VerticalStackLayout IsVisible="{Binding HasError}" Padding="40" Spacing="14"
+                                 HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="480">
+                <Label Text="We couldn't load the rooms" TextColor="{StaticResource Ink}"
+                       FontFamily="OpenSansSemibold" FontSize="22" HorizontalTextAlignment="Center" />
+                <Label Text="{Binding Error}" TextColor="#B3261E" HorizontalTextAlignment="Center" />
+                <Button Text="Try again" Command="{Binding RetryCommand}"
+                        BackgroundColor="{StaticResource Primary}" TextColor="White"
+                        FontFamily="OpenSansSemibold" CornerRadius="10" HeightRequest="48" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

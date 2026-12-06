@@ -1,6 +1,6 @@
 # Hotel Reservation Backend
 
-ASP.NET Core (.NET 9) Web API backed by PostgreSQL (default) or MySQL/MariaDB, chosen by configuration. It is client-agnostic: the MAUI app and browsers use the same HTTP API.
+ASP.NET Core (.NET 9) Web API backend by PostgreSQL (default) or MySQL/MariaDB, chosen by configuration. It is client-agnostic: the MAUI app and browsers use the same HTTP API.
 
 > **Status:** early development. Auth, users, hotels and rooms are implemented. Reservations and payments are out of scope for now. The API and database run together in Docker Compose.
 

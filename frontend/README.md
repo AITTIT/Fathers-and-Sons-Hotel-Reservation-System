@@ -23,13 +23,71 @@ development only; Android allows it only in Debug builds.
 
 You are signed out when the app closes, because tokens are kept in memory only.
 
-## Run
+## Install prerequisites
 
-Install the .NET 9 SDK and the MAUI workload (`dotnet workload install maui`),
-along with the platform prerequisites for your target device. Open
-`HotelReservationSystem.client/HotelReservationSystem.sln` in Visual Studio or
-VS Code with the .NET MAUI extension, select the client project and a device or
-emulator, then start debugging.
+Install the .NET 9 SDK, the MAUI workload, and the platform prerequisites for
+the device or emulator you want to use:
 
-For platform setup instructions, see the
+```powershell
+dotnet workload install maui
+dotnet restore .\frontend\HotelReservationSystem.client\HotelReservationSystem.sln
+```
+
+Run these commands from the repository root. The backend must also be running as
+described above.
+
+For platform setup instructions, including Android SDK/emulator and Xcode
+requirements, see the
 [MAUI installation guide](https://learn.microsoft.com/dotnet/maui/get-started/installation).
+
+## Run from the CLI
+
+### Windows
+
+Windows builds are unpackaged, so this is the simplest CLI option:
+
+```powershell
+dotnet run --project .\frontend\HotelReservationSystem.client\HotelReservationSystem\HotelReservationSystem.csproj `
+  --framework net9.0-windows10.0.19041.0
+```
+
+The command builds, starts, and attaches the process. Stop the app with
+`Ctrl+C` or by closing its window.
+
+### Android emulator
+
+Start an Android emulator first, then run:
+
+```powershell
+dotnet build .\frontend\HotelReservationSystem.client\HotelReservationSystem\HotelReservationSystem.csproj `
+  -t:Run -f net9.0-android
+```
+
+The app is installed and launched on the running emulator. You can verify that
+the emulator is available with `adb devices`. The Android API URL is already
+mapped to the development machine through `10.0.2.2`.
+
+### macOS and iOS
+
+Mac Catalyst and iOS builds require macOS with Xcode. To run as a Mac app:
+
+```powershell
+dotnet build .\frontend\HotelReservationSystem.client\HotelReservationSystem\HotelReservationSystem.csproj `
+  -t:Run -f net9.0-maccatalyst
+```
+
+To run on an already booted iOS simulator, obtain its UDID with
+`xcrun simctl list devices`, then pass it as the device name:
+
+```powershell
+dotnet build .\frontend\HotelReservationSystem.client\HotelReservationSystem\HotelReservationSystem.csproj `
+  -t:Run -f net9.0-ios `
+  "-p:_DeviceName=:v2:udid=<SIMULATOR-UDID>"
+```
+
+### VS Code
+
+CLI startup is optional. The equivalent GUI workflow is to open
+`HotelReservationSystem.client/HotelReservationSystem.sln` with the .NET MAUI
+extension, select the client project and a target device, and start debugging
+from **Run and Debug**.
