@@ -37,6 +37,8 @@ namespace HotelReservationSystem
             // Room search feature
             builder.Services.AddTransient<RoomSearchViewModel>();
             builder.Services.AddTransient<RoomSearchPage>();
+            builder.Services.AddTransient<RoomResultsViewModel>();
+            builder.Services.AddTransient<RoomResultsPage>();
 
             // Staff dashboard
             builder.Services.AddTransient<StaffDashboardViewModel>();

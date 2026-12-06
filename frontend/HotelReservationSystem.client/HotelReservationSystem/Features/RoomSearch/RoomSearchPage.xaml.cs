@@ -28,10 +28,10 @@ public partial class RoomSearchPage : ContentPage
         };
     }
 
-    private async void OnSearchSubmitted(object? sender, SearchCriteria criteria) =>
-        await DisplayAlert(
-            "Search rooms",
-            $"{criteria.City}, {criteria.CheckIn:dd.MM.yyyy} – {criteria.CheckOut:dd.MM.yyyy}, " +
-            $"{criteria.Guests} guest(s).\n\nThe results screen (C2) is not built yet.",
-            "OK");
+    private async void OnSearchSubmitted(object? sender, SearchCriteria criteria)
+    {
+        await Shell.Current.GoToAsync(
+            "roomresults",
+            new Dictionary<string, object> { ["Criteria"] = criteria });
+    }
 }

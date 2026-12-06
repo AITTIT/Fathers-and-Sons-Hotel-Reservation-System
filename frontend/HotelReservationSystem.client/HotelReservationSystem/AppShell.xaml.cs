@@ -1,4 +1,5 @@
 ﻿using HotelReservationSystem.Features.Auth;
+using HotelReservationSystem.Features.RoomSearch;
 
 namespace HotelReservationSystem
 {
@@ -12,6 +13,7 @@ namespace HotelReservationSystem
             _auth = auth;
 
             Routing.RegisterRoute("login", typeof(LoginPage));
+            Routing.RegisterRoute("roomresults", typeof(RoomResultsPage));
             _auth.CurrentUserChanged += (_, _) => RefreshAuthFooter();
             RefreshAuthFooter();
 

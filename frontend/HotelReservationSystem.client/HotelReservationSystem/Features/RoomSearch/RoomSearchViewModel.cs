@@ -21,10 +21,10 @@ public sealed class RoomSearchViewModel : ObservableObject
     public RoomSearchViewModel(IRoomService rooms)
     {
         _rooms = rooms;
-        SearchCommand = new RelayCommand(OnSearch, () => !string.IsNullOrWhiteSpace(City));
+        SearchCommand = new RelayCommand(OnSearch, CanSearch);
     }
 
-    /// <summary>Raised when the user submits the form. The results screen (C2) will subscribe to this later.</summary>
+    /// <summary>Raised when the user submits the search form.</summary>
     public event EventHandler<SearchCriteria>? SearchSubmitted;
 
     public IReadOnlyList<string> GuestOptions { get; } =
@@ -55,13 +55,18 @@ public sealed class RoomSearchViewModel : ObservableObject
             OnPropertyChanged(nameof(MinCheckOut));
             if (CheckOut <= _checkIn)
                 CheckOut = _checkIn.AddDays(1);
+            SearchCommand.NotifyCanExecuteChanged();
         }
     }
 
     public DateTime CheckOut
     {
         get => _checkOut;
-        set => SetProperty(ref _checkOut, value.Date);
+        set
+        {
+            if (SetProperty(ref _checkOut, value.Date))
+                SearchCommand.NotifyCanExecuteChanged();
+        }
     }
 
     public DateTime MinCheckIn => DateTime.Today;
@@ -113,4 +118,8 @@ public sealed class RoomSearchViewModel : ObservableObject
 
     private void OnSearch() =>
         SearchSubmitted?.Invoke(this, new SearchCriteria(City.Trim(), CheckIn, CheckOut, GuestsIndex + 1));
+
+    private bool CanSearch() =>
+        !string.IsNullOrWhiteSpace(City) &&
+        CheckOut > CheckIn;
 }
