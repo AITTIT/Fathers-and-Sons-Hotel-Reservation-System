@@ -288,7 +288,7 @@ Payment processing is not implemented in the current system. A mock provider may
 - ViewModels call service abstractions that use HTTP clients.
 - ViewModels must not directly access persistence or infrastructure implementations.
 - Backend-side business rules, validation, and persistence belong in the API layer.
-- The MAUI app currently registers in-memory mock auth and room services; API-backed client services are not yet wired up.
+- The MAUI app uses API-backed auth, room, user administration and hotel administration services.
 
 ### Shared Contracts
 
@@ -304,7 +304,7 @@ Payment processing is not implemented in the current system. A mock provider may
  - Development-only admin/demo-data seeding and interactive API documentation.
  - Integration tests use an isolated PostgreSQL 17 Testcontainers instance.
 
- The MAUI client remains an early prototype. Room search, the staff dashboard and admin user management are present but use mock data; sign-in/registration use an in-memory mock. Booking, help, staff reservations/rooms/customers, admin logs/audit trail, payment, and notification flows are not implemented. See [the container and client architecture document](ClientApiContainerizationPlan.md) and [the backend README](../backend/README.md) for operational details.
+ The MAUI client remains an early prototype. Sign-in/registration, the room list, and admin user and hotel/room management use the API. The staff dashboard shows static data. Booking, help, staff reservations/rooms/customers, admin logs/audit trail, payment, and notification flows are not implemented. See [the container and client architecture document](ClientApiContainerizationPlan.md) and [the backend README](../backend/README.md) for operational details.
 
 ---
 

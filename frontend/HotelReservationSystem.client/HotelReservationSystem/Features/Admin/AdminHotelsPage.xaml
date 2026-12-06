@@ -188,9 +188,6 @@
             </VerticalStackLayout>
             <Label Text="No hotels yet." IsVisible="{Binding HasNoRows}" TextColor="{StaticResource Muted}" />
 
-            <Label Text="Demo data: changes are lost when the app closes. Rooms added here appear in room search."
-                   TextColor="{StaticResource Muted}" />
-
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

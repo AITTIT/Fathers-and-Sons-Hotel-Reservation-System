@@ -40,6 +40,66 @@ public static class UserEndpoints
         .WithSummary("List users")
         .WithDescription("Requires Staff or Admin. Staff see customers only, Admin sees everyone. Filters: `role`, `search`. Paged.");
 
+        group.MapPost("/", async (CreateUserRequest request, AppDbContext db, CancellationToken ct) =>
+        {
+            var errors = new Dictionary<string, string[]>();
+            if (string.IsNullOrWhiteSpace(request.Email) || !request.Email.Contains('@') || request.Email.Trim().Length > 254)
+                errors[nameof(request.Email)] = ["A valid email is required."];
+            if (PasswordRules.Error(request.Password) is { } passwordError)
+                errors[nameof(request.Password)] = [passwordError];
+            if (string.IsNullOrWhiteSpace(request.FirstName))
+                errors[nameof(request.FirstName)] = ["First name is required."];
+            if (string.IsNullOrWhiteSpace(request.LastName))
+                errors[nameof(request.LastName)] = ["Last name is required."];
+            if (!Roles.Contains(request.Role))
+                errors[nameof(request.Role)] = [$"Role must be one of: {string.Join(", ", Roles)}."];
+            if (errors.Count > 0)
+                return Results.ValidationProblem(errors);
+
+            var email = request.Email.Trim().ToLowerInvariant();
+            if (await db.Users.AnyAsync(u => u.Email == email, ct))
+                return Results.Conflict(new { error = "Email is already registered." });
+
+            var now = DateTime.UtcNow;
+            var user = new User
+            {
+                Email = email,
+                PasswordHash = PasswordRules.Hash(request.Password),
+                FirstName = request.FirstName.Trim(),
+                LastName = request.LastName.Trim(),
+                Phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
+                Role = request.Role,
+                CreatedAtUtc = now,
+                UpdatedAtUtc = now
+            };
+
+            db.Users.Add(user);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException)
+            {
+                return Results.Conflict(new { error = "Email is already registered." });
+            }
+
+            return Results.Created($"/api/users/{user.Id}", UserResponse.From(user));
+        }).RequireAuthorization(Policies.Admin)
+        .WithSummary("Create a user with a chosen role")
+        .WithDescription("Requires Admin. 409 if the email is taken.");
+
+        // The database cascades to the user's refresh and password reset tokens.
+        group.MapDelete("/{id:int}", async (int id, ClaimsPrincipal caller, AppDbContext db, CancellationToken ct) =>
+        {
+            if (CallerId(caller) == id)
+                return Results.BadRequest(new { error = "Admins cannot delete their own account." });
+
+            var deleted = await db.Users.Where(u => u.Id == id).ExecuteDeleteAsync(ct);
+            return deleted == 0 ? Results.NotFound() : Results.NoContent();
+        }).RequireAuthorization(Policies.Admin)
+        .WithSummary("Delete a user")
+        .WithDescription("Requires Admin, and not your own account. The user's access token keeps working until it expires.");
+
         // Users can edit themselves; admins can edit anyone and are the only ones who can change roles.
         group.MapPut("/{id:int}", async (int id, UpdateUserRequest request, ClaimsPrincipal caller, AppDbContext db, CancellationToken ct) =>
         {

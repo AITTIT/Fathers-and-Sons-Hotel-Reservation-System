@@ -8,6 +8,15 @@ public record UpdateUserRequest(
     string? Phone,
     string? Role);
 
+// Admin only. Unlike self-registration, the role can be chosen.
+public record CreateUserRequest(
+    string Email,
+    string Password,
+    string FirstName,
+    string LastName,
+    string? Phone,
+    string Role);
+
 // CurrentPassword is required when changing your own password; admins changing someone else's may omit it.
 public record ChangePasswordRequest(string? CurrentPassword, string NewPassword);
 

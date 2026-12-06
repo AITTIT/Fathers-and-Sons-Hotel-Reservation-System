@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HotelReservationSystem.Features.Common;
 using HotelReservationSystem.Features.Rooms;
 
 namespace HotelReservationSystem.Features.RoomSearch;
@@ -10,11 +11,12 @@ public sealed record SearchCriteria(string City, DateTime CheckIn, DateTime Chec
 public sealed class RoomSearchViewModel : ObservableObject
 {
     private readonly IRoomService _rooms;
-    private string _city = "Vaasa";
+    private string _city = "Oslo";
     private DateTime _checkIn = DateTime.Today;
     private DateTime _checkOut = DateTime.Today.AddDays(2);
     private int _guestsIndex = 1;
-    private bool _loaded;
+    private bool _isLoading;
+    private string? _error;
 
     public RoomSearchViewModel(IRoomService rooms)
     {
@@ -72,15 +74,41 @@ public sealed class RoomSearchViewModel : ObservableObject
         set => SetProperty(ref _guestsIndex, value < 0 ? 0 : value);
     }
 
+    public string? Error
+    {
+        get => _error;
+        private set
+        {
+            if (SetProperty(ref _error, value))
+                OnPropertyChanged(nameof(HasError));
+        }
+    }
+
+    public bool HasError => !string.IsNullOrEmpty(Error);
+
+    /// <summary>Reloads every time the page is shown, so rooms added or removed elsewhere appear.</summary>
     public async Task LoadAsync()
     {
-        if (_loaded)
+        if (_isLoading)
             return;
 
-        _loaded = true;
-        RecommendedRooms.Clear();
-        foreach (var room in await _rooms.GetRecommendedAsync())
-            RecommendedRooms.Add(new RoomCardViewModel(room));
+        _isLoading = true;
+        Error = null;
+        try
+        {
+            var rooms = await _rooms.GetRecommendedAsync();
+            RecommendedRooms.Clear();
+            foreach (var room in rooms)
+                RecommendedRooms.Add(new RoomCardViewModel(room));
+        }
+        catch (ApiException ex)
+        {
+            Error = ex.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private void OnSearch() =>
