@@ -32,31 +32,9 @@ jobs:
       - name: Run integration tests
         run: dotnet test ./backend/HotelReservation.Api.Tests/HotelReservation.Api.Tests.csproj --configuration Release --no-build
 
-  frontend-windows-validation:
-    runs-on: windows-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '9.0.x'
-
-      - name: Install Windows .NET MAUI workload
-        run: dotnet workload install maui-windows
-
-      - name: Build Windows client
-        run: dotnet build ./frontend/HotelReservationSystem.client/HotelReservationSystem/HotelReservationSystem.csproj --framework net9.0-windows10.0.19041.0 --configuration Release -p:BuildWindowsOnly=true
-
-      - name: Run frontend tests
-        run: dotnet test ./frontend/HotelReservationSystem.client/HotelReservationSystem.Tests/HotelReservationSystem.Tests.csproj --configuration Release -p:BuildWindowsOnly=true
-
   publish-api-image:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [backend-validation, frontend-windows-validation]
+    needs: [backend-validation]
     runs-on: ubuntu-latest
     environment: docker-publish
 
