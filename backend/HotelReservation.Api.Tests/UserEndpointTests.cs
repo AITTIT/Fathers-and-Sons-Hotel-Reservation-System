@@ -44,7 +44,7 @@ public sealed class UserEndpointTests(ApiFixture fixture) : IClassFixture<ApiFix
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", customer.Token);
 
         var request = new CreateUserRequest("sneaky@hotel.test", Password, "Sneaky", "Admin", null, "Admin");
-        Assert.Equal(HttpStatusCode.Accepted, (await client.PostAsJsonAsync("/api/users", request)).StatusCode); // Changed line.
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/users", request)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.DeleteAsync("/api/users/1")).StatusCode);
     }
 
