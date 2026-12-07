@@ -27,12 +27,6 @@ Pull image:
 docker pull aittit/hotel-reservation-api:1.0-original
 ```
 
-List containers if the existing container ID is needed:
-
-```powershell
-docker ps -a
-```
-
 For a new, reproducible test, create a stopped container directly:
 
 ```powershell
@@ -58,7 +52,7 @@ docker rm hotel-source-teemu
 
 ## Teemu: Make a visible change
 
-Open:
+Open teemu-source with VSC:
 
 ```text
 .\teemu-source\Program.cs
@@ -80,7 +74,7 @@ Build from the source extracted by `docker cp`:
 ```powershell
 cd .\teemu-source
 
-docker build  -t crowidev hotel-reservation-api:2.0-teemu .
+docker build -t crowidev/hotel-reservation-api:2.0-teemu .
 ```
 
 Publish the modified image:
