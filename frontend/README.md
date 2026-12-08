@@ -25,8 +25,9 @@ You are signed out when the app closes, because tokens are kept in memory only.
 
 ## Install prerequisites
 
-Install the .NET 9 SDK, the MAUI workload, and the platform prerequisites for
-the device or emulator you want to use:
+Install the .NET 10 SDK, the MAUI workload, and the platform prerequisites for
+the device or emulator you want to use. The application remains targeted to
+.NET 9; the .NET 10 SDK is the build and VS Code project-system host.
 
 ```powershell
 dotnet workload install maui
