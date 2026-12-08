@@ -18,7 +18,7 @@ docker compose up -d --build
 | API | http://localhost:5047 |
 | Interactive API docs | http://localhost:5047/scalar/v1 |
 | OpenAPI document (for client generation) | http://localhost:5047/openapi/v1.json |
-| Test page | http://localhost:5500 |
+| Test page (started separately) | http://localhost:5500 |
 | PostgreSQL | `localhost:5432`, db `hotel_reservation`, `postgres`/`postgres` |
 
 The first start creates the schema, the default admin and some demo data. Log in with any of these:
@@ -51,7 +51,7 @@ docker compose --profile mariadb down -v   # wipe both databases; without --prof
 | What | Where |
 |---|---|
 | API on MariaDB | http://localhost:5048 (docs at `/scalar/v1`) |
-| Test page against it | http://localhost:5500/?api=http://localhost:5048 |
+| Test page against it (started separately) | http://localhost:5500/?api=http://localhost:5048 |
 | MariaDB | `localhost:3306`, db `hotel_reservation`, `hotel`/`hotel` (root: `root`/`root`) |
 
 The first MariaDB start takes 20–30 seconds; the API waits for its healthcheck. See [Database](#database) for how the API picks its database and how to use an external one.
@@ -155,7 +155,7 @@ $env:ASPNETCORE_URLS = "http://localhost:5998"
 dotnet run --no-launch-profile
 ```
 
-The settings last only for that window. Use the server's public name: the internal address a web database tool shows (such as `172.17.x.x`) is not reachable from outside. Point the test page at it with `http://localhost:5500/?api=http://localhost:5998`.
+The settings last only for that window. Use the server's public name: the internal address a web database tool shows (such as `172.17.x.x`) is not reachable from outside. After starting the [test page separately](#development-test-page), point it at the API with `http://localhost:5500/?api=http://localhost:5998`.
 
 ### Migrations
 
@@ -225,13 +225,15 @@ With `Seed:Demo=true` (`Seed__Demo`, set by `SEED_DEMO` in `.env`), an empty dat
 
 ## Development test page
 
-[`test-client/index.html`](test-client/index.html) lives outside the API project and calls it over HTTP like a real client. It has a login screen with quick login for the seeded accounts, plus a tab each for hotels, rooms, users and your account. Lists have filters, paging and per-row actions, and a bar at the bottom logs every API call. Expired access tokens are refreshed automatically, and Log out revokes the refresh token. Raw mode also shows actions your role cannot use and skips browser validation, to test the API's own 400, 401 and 403 responses. Compose serves it on http://localhost:5500 (nginx, with the folder mounted so edits show on refresh); that origin is already in the API's CORS list. To serve it yourself instead:
+[`test-client/index.html`](test-client/index.html) lives outside the API project and calls it over HTTP like a real client. It has a login screen with quick login for the seeded accounts, plus a tab each for hotels, rooms, users and your account. Lists have filters, paging and per-row actions, and a bar at the bottom logs every API call. Expired access tokens are refreshed automatically, and Log out revokes the refresh token. Raw mode also shows actions your role cannot use and skips browser validation, to test the API's own 400, 401 and 403 responses.
+
+Docker Compose does not currently serve the test page. To run it separately, start the API and use Python from the `backend` directory:
 
 ```powershell
 python -m http.server 5500 --directory test-client
 ```
 
-The API URL defaults to `http://localhost:5047`; override it with `?api=http://host:port`.
+Open http://localhost:5500; that origin is already in the API's CORS list. The API URL defaults to `http://localhost:5047`; override it with `?api=http://host:port`.
 
 ## Tips
 
