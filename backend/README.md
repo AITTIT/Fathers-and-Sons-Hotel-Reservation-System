@@ -9,6 +9,7 @@ ASP.NET Core (.NET 9) Web API backend by PostgreSQL (default) or MySQL/MariaDB, 
 Requires only Docker. (The .NET 9 SDK is needed only to run or debug the API outside Docker.)
 
 ```powershell
+Copy-Item .env.example .env   # first time only; the defaults work as-is
 docker compose up -d --build
 ```
 
@@ -36,7 +37,7 @@ docker compose up -d --build api    # after pulling backend changes
 docker compose down -v              # wipe the database; the next start re-creates the admin and demo data
 ```
 
-Compose runs the API in Development mode with local-only settings (see `docker-compose.yml`). `GET /health` is a liveness check.
+Compose runs the API in Development mode. Database credentials, the JWT key and the seed settings come from `.env` (git-ignored); [`.env.example`](.env.example) lists them with local-only defaults. After changing `.env`, run `docker compose up -d` again to apply it. Database credentials only take effect on a fresh volume (`docker compose down -v`). `GET /health` is a liveness check.
 
 ### Running on MariaDB
 
@@ -202,11 +203,11 @@ If no Admin exists at startup, one is created from configuration.
 | `Seed:Admin:Password` (`Seed__Admin__Password`) | Must meet the password rules (8 characters to 72 bytes) |
 | `Seed:Admin:FirstName`, `Seed:Admin:LastName` | Optional |
 
-Development uses `default-admin@change.me` / `hoteladmin`. Without this config and without an admin, the API logs a warning and starts with no users.
+Development uses `admin@hotel.com` / `hoteladmin`, the same as the `.env.example` defaults. If you change the credentials or seed settings in `.env`, update `appsettings.Development.json` to match for runs outside Docker. Without this config and without an admin, the API logs a warning and starts with no users.
 
 ### Demo data
 
-With `Seed:Demo=true` (`Seed__Demo`, on in `docker-compose.yml`), an empty database also gets 3 hotels, 24 rooms (one inactive), and the demo staff and customer accounts above. It runs only in the Development environment and only when there are no hotels yet, in one transaction. Set it to `false` in Compose for an empty system. Demo data is not added to a database that already has hotels; `docker compose down -v` to start clean.
+With `Seed:Demo=true` (`Seed__Demo`, set by `SEED_DEMO` in `.env`), an empty database also gets 3 hotels, 24 rooms (one inactive), and the demo staff and customer accounts above. It runs only in the Development environment and only when there are no hotels yet, in one transaction. Set `SEED_DEMO=false` for an empty system. Demo data is not added to a database that already has hotels; `docker compose down -v` to start clean.
 
 ## Configuration
 

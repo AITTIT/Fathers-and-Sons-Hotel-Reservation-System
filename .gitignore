@@ -26,3 +26,6 @@ packages/
 *.jks
 *.pfx
 *.mobileprovision
+# Local environment settings (copy backend/.env.example)
+.env
+!.env.example
